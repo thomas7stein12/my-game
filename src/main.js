@@ -5,7 +5,7 @@ import camera from "./components/Camera.js";
 import renderer from "./components/Renderer.js";
 import directionalLight from "./components/DirectionalLight.js";
 import { loadForestGround } from "./components/ForestGround.js";
-import { createFloatingIcon } from "./components/FloatingIcon.js";
+import { loadDialoguePeople } from "./components/DialoguePeople.js";
 import { loadForestEnvironment } from "./components/ForestEnvironment.js";
 import { loadCliff } from "./components/Cliff.js";
 import { loadForestTrees } from "./components/ForestTrees.js";
@@ -164,9 +164,20 @@ loadForestGrass()
     console.error("Failed to load forest grass:", error);
   });
 
+// Load all the people and their individual dialogues.
+let dialoguePeople = null;
 
-// Original floating marker
-const centerMarker = createFloatingIcon(scene);
+loadDialoguePeople()
+  .then(({ group, update }) => {
+    scene.add(group);
+
+    dialoguePeople = { update };
+
+    console.log("People and dialogue system ready.");
+  })
+  .catch((error) => {
+    console.error("Failed to load scene people:", error);
+  });
 
 // Add some ambient lighting
 const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
@@ -204,9 +215,10 @@ function animate() {
     treeChunkManager.update(delta);
   }
 
-  // Animate the icon and check player distance
-  // Update the original marker
-  centerMarker.update(camera, clock.elapsedTime);
+  // Check whether the player is close to any person.
+  if (dialoguePeople) {
+    dialoguePeople.update(camera);
+  }
 
   // Keep the sky fog centered on the player.
   if (skyFogOverlay) {

@@ -1,0 +1,431 @@
+import * as THREE from "three";
+import { MTLLoader } from "three/addons/loaders/MTLLoader.js";
+import { OBJLoader } from "three/addons/loaders/OBJLoader.js";
+
+import { CLIFF_BASE_Z, CLIFF_WALL_OFFSET } from "./WorldDimensions.js";
+
+// Location of the downloaded Quaternius characters.
+const ASSET_ROOT =
+  "/assets/Posed%20Background%20Characters%20by%20%40Quaternius";
+
+// Separate folders for male and female character poses.
+const MODEL_FOLDERS = {
+  male: "Male/Male%20Poses/OBJ",
+  female: "Female/Female%20Poses/OBJ",
+};
+
+// Different muted clothing colors.
+// Shirt and pants are recolored to give a more natural,
+// earthy appearance.
+const CLOTHING_PALETTES = [
+  { tunic: 0x947d59, trousers: 0x65533e },
+  { tunic: 0x806748, trousers: 0x514331 },
+  { tunic: 0x9e8b6b, trousers: 0x62533f },
+  { tunic: 0x796e4f, trousers: 0x494435 },
+  { tunic: 0x98715a, trousers: 0x59483a },
+];
+
+// --------------------------------------------------
+// PEOPLE AND DIALOGUE
+// --------------------------------------------------
+
+// Positions are measured from the center of the world.
+// All 20 characters are inside the playable triangle.
+//
+// Dialogue is original scene dialogue inspired by John 11,
+// rather than direct quotations from Scripture.
+
+const PEOPLE = [
+  {
+    gender: "female",
+    pose: "Female_Standing",
+    name: "Martha",
+    position: { x: -6.5, z: -10.5 },
+    dialogue:
+      "I asked Jesus to come, and now I have seen what only God could do.",
+  },
+
+  {
+    gender: "female",
+    pose: "Female_Standing_CoveringEyes",
+    name: "Mary",
+    position: { x: -3.2, z: -9.3 },
+    dialogue:
+      "I thought I had come to weep at a tomb. Instead, I have my brother back.",
+  },
+
+  {
+    gender: "male",
+    pose: "Male_Standing",
+    name: "Lazarus",
+    position: { x: 0.4, z: -10.8 },
+    dialogue: "I heard His voice calling me out. I am alive because He called.",
+  },
+
+  {
+    gender: "male",
+    pose: "Male_LookingUp",
+    name: "A Disciple",
+    position: { x: 4.5, z: -10.2 },
+    dialogue: "We watched the stone move, and then Lazarus walked out.",
+  },
+
+  {
+    gender: "female",
+    pose: "Female_Standing",
+    name: "A Witness",
+    position: { x: 8, z: -8.6 },
+    dialogue:
+      "I saw the burial cloths still wrapped around him. This was no ordinary healing.",
+  },
+
+  {
+    gender: "female",
+    pose: "Female_Sitting",
+    name: "A Mourner",
+    position: { x: -10, z: -6.5 },
+    dialogue: "We came to comfort Martha and Mary. None of us expected this.",
+  },
+
+  {
+    gender: "male",
+    pose: "Male_Standing_Hips",
+    name: "A Neighbor",
+    position: { x: -6, z: -5.6 },
+    dialogue: "He had been in that tomb for days. I cannot deny what I saw.",
+  },
+
+  {
+    gender: "female",
+    pose: "Female_Standing",
+    name: "A Woman",
+    position: { x: -2, z: -6.2 },
+    dialogue:
+      "The whole crowd was crying, and now everyone is talking about what Jesus has done.",
+  },
+
+  {
+    gender: "male",
+    pose: "Male_Standing_Waving",
+    name: "A Disciple",
+    position: { x: 2.5, z: -5.7 },
+    dialogue:
+      "Jesus told us this would reveal the glory of God. Now I understand.",
+  },
+
+  {
+    gender: "male",
+    pose: "Male_Standing",
+    name: "A Witness",
+    position: { x: 7, z: -5.5 },
+    dialogue: "Who can call a dead man out of a tomb?",
+  },
+
+  {
+    gender: "female",
+    pose: "Female_LookingUp",
+    name: "A Woman",
+    position: { x: 11, z: -3.5 },
+    dialogue: "I watched Lazarus take his first steps out into the sunlight.",
+  },
+
+  {
+    gender: "male",
+    pose: "Male_Standing_CoveringEyes",
+    name: "A Witness",
+    position: { x: -13, z: -2.3 },
+    dialogue:
+      "Some people will not believe this, even after seeing it with their own eyes.",
+  },
+
+  {
+    gender: "female",
+    pose: "Female_Standing_Hips",
+    name: "A Woman",
+    position: { x: -8, z: -0.8 },
+    dialogue:
+      "I have never heard a crowd grow so quiet as when Jesus called his name.",
+  },
+
+  {
+    gender: "male",
+    pose: "Male_Standing",
+    name: "A Disciple",
+    position: { x: -4, z: -1.7 },
+    dialogue:
+      "He said He is the resurrection and the life. I will remember this day.",
+  },
+
+  {
+    gender: "male",
+    pose: "Male_Standing",
+    name: "A Neighbor",
+    position: { x: 0.5, z: -1 },
+    dialogue: "Martha and Mary have their brother again. What joy!",
+  },
+
+  {
+    gender: "female",
+    pose: "Female_Standing",
+    name: "A Witness",
+    position: { x: 5, z: -0.4 },
+    dialogue:
+      "I have never seen anything like this. Surely God is at work among us.",
+  },
+
+  {
+    gender: "male",
+    pose: "Male_Standing_Hips",
+    name: "A Man",
+    position: { x: 10, z: 0.5 },
+    dialogue: "I need to tell my family what happened here today.",
+  },
+
+  {
+    gender: "male",
+    pose: "Male_Sitting",
+    name: "A Mourner",
+    position: { x: -7.2, z: 3.2 },
+    dialogue: "I was preparing to mourn. Now I am praising God.",
+  },
+
+  {
+    gender: "female",
+    pose: "Female_LookingUp",
+    name: "A Woman",
+    position: { x: -2.4, z: 4.9 },
+    dialogue:
+      "I will never forget the moment Lazarus appeared at the entrance.",
+  },
+
+  {
+    gender: "male",
+    pose: "Male_Standing",
+    name: "A Witness",
+    position: { x: 4.4, z: 5.3 },
+    dialogue:
+      "I came to see the tomb. I am leaving with questions about who Jesus truly is.",
+  },
+];
+
+// Cache loaded models so repeated characters share their geometry.
+const modelCache = new Map();
+
+// --------------------------------------------------
+// LOAD CHARACTER MODELS
+// --------------------------------------------------
+
+async function loadCharacterModel(gender, pose) {
+  const cacheKey = `${gender}/${pose}`;
+
+  if (!modelCache.has(cacheKey)) {
+    const loadPromise = (async () => {
+      const folder = `${ASSET_ROOT}/${MODEL_FOLDERS[gender]}/`;
+
+      // Load the original material definitions.
+      const materials = await new MTLLoader()
+        .setPath(folder)
+        .loadAsync(`${pose}.mtl`);
+
+      materials.preload();
+
+      // Load the corresponding OBJ model.
+      const model = await new OBJLoader()
+        .setPath(folder)
+        .setMaterials(materials)
+        .loadAsync(`${pose}.obj`);
+
+      return model;
+    })();
+
+    modelCache.set(cacheKey, loadPromise);
+  }
+
+  return modelCache.get(cacheKey);
+}
+
+// --------------------------------------------------
+// CREATE A CHARACTER INSTANCE
+// --------------------------------------------------
+
+function createCharacter(template, person, palette) {
+  const character = template.clone(true);
+
+  // Recolor the original materials without changing
+  // the shared model template.
+  character.traverse((child) => {
+    if (!child.isMesh) return;
+
+    function createMatteMaterial(source) {
+      const color = source.color
+        ? source.color.clone()
+        : new THREE.Color(0xffffff);
+
+      const materialName = source.name.toLowerCase();
+
+      if (materialName === "shirt") {
+        color.set(palette.tunic);
+      }
+
+      if (materialName === "pants") {
+        color.set(palette.trousers);
+      }
+
+      if (materialName === "shoes") {
+        color.set(0x493b2d);
+      }
+
+      const material = new THREE.MeshStandardMaterial({
+        color,
+        roughness: 1,
+        metalness: 0,
+        side: THREE.DoubleSide,
+      });
+
+      material.name = source.name;
+
+      return material;
+    }
+
+    // Give each person their own clothing materials.
+    child.material = Array.isArray(child.material)
+      ? child.material.map(createMatteMaterial)
+      : createMatteMaterial(child.material);
+
+    child.castShadow = true;
+    child.receiveShadow = false;
+  });
+
+  // Scale the original model down to approximately
+  // the height of our player.
+  const characterScale = 0.44;
+
+  character.scale.setScalar(characterScale);
+
+  // Calculate the actual bottom of the scaled model.
+  // This prevents characters from floating above the ground.
+  character.updateMatrixWorld(true);
+
+  const bounds = new THREE.Box3().setFromObject(character);
+
+  character.position.y -= bounds.min.y;
+
+  return character;
+}
+
+// --------------------------------------------------
+// LOAD ALL PEOPLE AND CREATE DIALOGUE SYSTEM
+// --------------------------------------------------
+
+export async function loadDialoguePeople() {
+  const peopleGroup = new THREE.Group();
+
+  peopleGroup.name = "Biblical Scene Characters";
+
+  // Location of the cave entrance.
+  const caveZ = CLIFF_BASE_Z - CLIFF_WALL_OFFSET;
+
+  // Prepare the shared dialogue interface.
+  const message = document.createElement("div");
+
+  message.className = "interaction-message";
+  message.setAttribute("role", "status");
+  message.setAttribute("aria-live", "polite");
+  message.setAttribute("aria-hidden", "true");
+
+  const heading = document.createElement("strong");
+  const description = document.createElement("span");
+
+  message.append(heading, description);
+
+  document.body.appendChild(message);
+
+  // Load each unique model only once.
+  const loadedPeople = await Promise.all(
+    PEOPLE.map(async (person, index) => {
+      const template = await loadCharacterModel(person.gender, person.pose);
+
+      const palette = CLOTHING_PALETTES[index % CLOTHING_PALETTES.length];
+
+      const character = createCharacter(template, person, palette);
+
+      const personGroup = new THREE.Group();
+
+      personGroup.name = person.name;
+
+      personGroup.position.set(person.position.x, 0, person.position.z);
+
+      // Characters face toward the cave.
+      // Assumes the model's front faces local positive Z.
+      personGroup.rotation.y = Math.atan2(
+        -person.position.x,
+        caveZ - person.position.z,
+      );
+
+      personGroup.add(character);
+
+      peopleGroup.add(personGroup);
+
+      return {
+        group: personGroup,
+        name: person.name,
+        dialogue: person.dialogue,
+      };
+    }),
+  );
+
+  console.log("Biblical scene people loaded:", loadedPeople.length);
+
+  // --------------------------------------------------
+  // PROXIMITY DIALOGUE
+  // --------------------------------------------------
+
+  const activationRadius = 1.9;
+
+  let activePerson = null;
+
+  function update(camera) {
+    let closestPerson = null;
+
+    let closestDistance = activationRadius;
+
+    // Find the nearest person to the player.
+    loadedPeople.forEach((person) => {
+      const horizontalDistance = Math.hypot(
+        camera.position.x - person.group.position.x,
+        camera.position.z - person.group.position.z,
+      );
+
+      // The player's camera is 1.7 units above their feet.
+      const playerFeetY = camera.position.y - 1.7;
+
+      const verticalDistance = Math.abs(playerFeetY - person.group.position.y);
+
+      if (horizontalDistance <= closestDistance && verticalDistance <= 2) {
+        closestDistance = horizontalDistance;
+        closestPerson = person;
+      }
+    });
+
+    // Only update the interface when the active person changes.
+    if (closestPerson !== activePerson) {
+      activePerson = closestPerson;
+
+      if (activePerson) {
+        heading.textContent = activePerson.name;
+        description.textContent = activePerson.dialogue;
+
+        message.classList.add("visible");
+        message.setAttribute("aria-hidden", "false");
+      } else {
+        message.classList.remove("visible");
+        message.setAttribute("aria-hidden", "true");
+      }
+    }
+  }
+
+  return {
+    group: peopleGroup,
+    update,
+  };
+}
