@@ -35,7 +35,7 @@ const PEOPLE = [
     gender: "female",
     pose: "Female_Standing",
     name: "Martha",
-    position: { x: -6.5, z: -10.5 },
+    position: { x: -9.8, z: -9.4 },
     dialogue:
       "I asked Jesus to come, and now I have seen what only God could do.",
   },
@@ -44,7 +44,7 @@ const PEOPLE = [
     gender: "female",
     pose: "Female_Standing_CoveringEyes",
     name: "Mary",
-    position: { x: -3.2, z: -9.3 },
+    position: { x: -8.0, z: -9.7 },
     dialogue:
       "I thought I had come to weep at a tomb. Instead, I have my brother back.",
   },
@@ -53,7 +53,7 @@ const PEOPLE = [
     gender: "male",
     pose: "Male_Standing",
     name: "Lazarus",
-    position: { x: 0.4, z: -10.8 },
+    position: { x: -6.2, z: -9.4 },
     dialogue: "I heard His voice calling me out. I am alive because He called.",
   },
 
@@ -61,7 +61,7 @@ const PEOPLE = [
     gender: "male",
     pose: "Male_LookingUp",
     name: "A Disciple",
-    position: { x: 4.5, z: -10.2 },
+    position: { x: -4.4, z: -9.7 },
     dialogue: "We watched the stone move, and then Lazarus walked out.",
   },
 
@@ -69,16 +69,16 @@ const PEOPLE = [
     gender: "female",
     pose: "Female_Standing",
     name: "A Witness",
-    position: { x: 8, z: -8.6 },
+    position: { x: -2.6, z: -9.4 },
     dialogue:
       "I saw the burial cloths still wrapped around him. This was no ordinary healing.",
   },
 
   {
     gender: "female",
-    pose: "Female_Sitting",
+    pose: "Female_Standing",
     name: "A Mourner",
-    position: { x: -10, z: -6.5 },
+    position: { x: -9.0, z: -7.3 },
     dialogue: "We came to comfort Martha and Mary. None of us expected this.",
   },
 
@@ -86,7 +86,7 @@ const PEOPLE = [
     gender: "male",
     pose: "Male_Standing_Hips",
     name: "A Neighbor",
-    position: { x: -6, z: -5.6 },
+    position: { x: -7.2, z: -7.0 },
     dialogue: "He had been in that tomb for days. I cannot deny what I saw.",
   },
 
@@ -94,7 +94,7 @@ const PEOPLE = [
     gender: "female",
     pose: "Female_Standing",
     name: "A Woman",
-    position: { x: -2, z: -6.2 },
+    position: { x: -5.4, z: -7.3 },
     dialogue:
       "The whole crowd was crying, and now everyone is talking about what Jesus has done.",
   },
@@ -103,7 +103,7 @@ const PEOPLE = [
     gender: "male",
     pose: "Male_Standing_Waving",
     name: "A Disciple",
-    position: { x: 2.5, z: -5.7 },
+    position: { x: -3.6, z: -7.0 },
     dialogue:
       "Jesus told us this would reveal the glory of God. Now I understand.",
   },
@@ -112,7 +112,7 @@ const PEOPLE = [
     gender: "male",
     pose: "Male_Standing",
     name: "A Witness",
-    position: { x: 7, z: -5.5 },
+    position: { x: -1.8, z: -7.3 },
     dialogue: "Who can call a dead man out of a tomb?",
   },
 
@@ -120,7 +120,7 @@ const PEOPLE = [
     gender: "female",
     pose: "Female_LookingUp",
     name: "A Woman",
-    position: { x: 11, z: -3.5 },
+    position: { x: 9.8, z: -9.4 },
     dialogue: "I watched Lazarus take his first steps out into the sunlight.",
   },
 
@@ -128,7 +128,7 @@ const PEOPLE = [
     gender: "male",
     pose: "Male_Standing_CoveringEyes",
     name: "A Witness",
-    position: { x: -13, z: -2.3 },
+    position: { x: 8.0, z: -9.7 },
     dialogue:
       "Some people will not believe this, even after seeing it with their own eyes.",
   },
@@ -137,7 +137,7 @@ const PEOPLE = [
     gender: "female",
     pose: "Female_Standing_Hips",
     name: "A Woman",
-    position: { x: -8, z: -0.8 },
+    position: { x: 6.2, z: -9.4 },
     dialogue:
       "I have never heard a crowd grow so quiet as when Jesus called his name.",
   },
@@ -146,7 +146,7 @@ const PEOPLE = [
     gender: "male",
     pose: "Male_Standing",
     name: "A Disciple",
-    position: { x: -4, z: -1.7 },
+    position: { x: 4.4, z: -9.7 },
     dialogue:
       "He said He is the resurrection and the life. I will remember this day.",
   },
@@ -155,7 +155,7 @@ const PEOPLE = [
     gender: "male",
     pose: "Male_Standing",
     name: "A Neighbor",
-    position: { x: 0.5, z: -1 },
+    position: { x: 2.6, z: -9.4 },
     dialogue: "Martha and Mary have their brother again. What joy!",
   },
 
@@ -163,7 +163,7 @@ const PEOPLE = [
     gender: "female",
     pose: "Female_Standing",
     name: "A Witness",
-    position: { x: 5, z: -0.4 },
+    position: { x: 9.0, z: -7.3 },
     dialogue:
       "I have never seen anything like this. Surely God is at work among us.",
   },
@@ -172,15 +172,15 @@ const PEOPLE = [
     gender: "male",
     pose: "Male_Standing_Hips",
     name: "A Man",
-    position: { x: 10, z: 0.5 },
+    position: { x: 7.2, z: -7.0 },
     dialogue: "I need to tell my family what happened here today.",
   },
 
   {
     gender: "male",
-    pose: "Male_Sitting",
+    pose: "Male_Standing",
     name: "A Mourner",
-    position: { x: -7.2, z: 3.2 },
+    position: { x: 5.4, z: -7.3 },
     dialogue: "I was preparing to mourn. Now I am praising God.",
   },
 
@@ -188,7 +188,7 @@ const PEOPLE = [
     gender: "female",
     pose: "Female_LookingUp",
     name: "A Woman",
-    position: { x: -2.4, z: 4.9 },
+    position: { x: 3.6, z: -7.0 },
     dialogue:
       "I will never forget the moment Lazarus appeared at the entrance.",
   },
@@ -197,7 +197,7 @@ const PEOPLE = [
     gender: "male",
     pose: "Male_Standing",
     name: "A Witness",
-    position: { x: 4.4, z: 5.3 },
+    position: { x: 1.8, z: -7.3 },
     dialogue:
       "I came to see the tomb. I am leaving with questions about who Jesus truly is.",
   },
@@ -321,7 +321,7 @@ function createCharacter(template, person, palette) {
   });
 
   // Character height should be approximately 1.7 units.
-  character.scale.setScalar(0.44);
+  character.scale.setScalar(0.60);
 
   // Align the bottom of the character with the ground.
   character.updateMatrixWorld(true);
