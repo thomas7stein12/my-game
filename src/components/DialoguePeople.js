@@ -5,8 +5,8 @@ import { OBJLoader } from "three/addons/loaders/OBJLoader.js";
 import { CLIFF_BASE_Z, CLIFF_WALL_OFFSET } from "./WorldDimensions.js";
 
 const MODEL_FOLDERS = {
-  male: "/assets/people/male",
-  female: "/assets/people/female",
+  male: "/assets/people/male/Male%20Poses/OBJ",
+  female: "/assets/people/female/Female%20Poses/OBJ",
 };
 
 // Different muted clothing colors.
