@@ -4,14 +4,9 @@ import { OBJLoader } from "three/addons/loaders/OBJLoader.js";
 
 import { CLIFF_BASE_Z, CLIFF_WALL_OFFSET } from "./WorldDimensions.js";
 
-// Location of the downloaded Quaternius characters.
-const ASSET_ROOT =
-  "/assets/Posed%20Background%20Characters%20by%20%40Quaternius";
-
-// Separate folders for male and female character poses.
 const MODEL_FOLDERS = {
-  male: "Male/Male%20Poses/OBJ",
-  female: "Female/Female%20Poses/OBJ",
+  male: "/assets/people/male",
+  female: "/assets/people/female",
 };
 
 // Different muted clothing colors.
@@ -220,25 +215,51 @@ async function loadCharacterModel(gender, pose) {
 
   if (!modelCache.has(cacheKey)) {
     const loadPromise = (async () => {
-      const folder = `${ASSET_ROOT}/${MODEL_FOLDERS[gender]}/`;
+      // Build a direct URL to the simplified asset folder.
+      const folder = MODEL_FOLDERS[gender];
 
-      // Load the original material definitions.
-      const materials = await new MTLLoader()
-        .setPath(folder)
-        .loadAsync(`${pose}.mtl`);
+      const materialUrl = `${folder}/${pose}.mtl`;
+      const modelUrl = `${folder}/${pose}.obj`;
+
+      console.log("Loading character:", modelUrl);
+
+      // Load the character's materials.
+      const materials = await new MTLLoader().loadAsync(materialUrl);
 
       materials.preload();
 
-      // Load the corresponding OBJ model.
+      // Load the actual OBJ model.
       const model = await new OBJLoader()
-        .setPath(folder)
         .setMaterials(materials)
-        .loadAsync(`${pose}.obj`);
+        .loadAsync(modelUrl);
+
+      // Make sure the model actually contains geometry.
+      let meshCount = 0;
+
+      model.traverse((child) => {
+        if (child.isMesh && child.geometry) {
+          meshCount++;
+        }
+      });
+
+      if (meshCount === 0) {
+        throw new Error(`Character contains no meshes: ${modelUrl}`);
+      }
+
+      console.log("Character model successfully loaded:", {
+        pose,
+        meshCount,
+      });
 
       return model;
     })();
 
     modelCache.set(cacheKey, loadPromise);
+
+    // Allow a failed model to be retried.
+    loadPromise.catch(() => {
+      modelCache.delete(cacheKey);
+    });
   }
 
   return modelCache.get(cacheKey);
@@ -251,64 +272,78 @@ async function loadCharacterModel(gender, pose) {
 function createCharacter(template, person, palette) {
   const character = template.clone(true);
 
-  // Recolor the original materials without changing
-  // the shared model template.
   character.traverse((child) => {
     if (!child.isMesh) return;
 
-    function createMatteMaterial(source) {
-      const color = source.color
-        ? source.color.clone()
-        : new THREE.Color(0xffffff);
+    // Identify the original material section.
+    const createMatteMaterial = (source) => {
+      const materialName = (source.name || "").toLowerCase();
 
-      const materialName = source.name.toLowerCase();
+      let color = 0xc69b75;
 
       if (materialName === "shirt") {
-        color.set(palette.tunic);
+        color = palette.tunic;
       }
 
       if (materialName === "pants") {
-        color.set(palette.trousers);
+        color = palette.trousers;
       }
 
       if (materialName === "shoes") {
-        color.set(0x493b2d);
+        color = 0x493b2d;
       }
 
-      const material = new THREE.MeshStandardMaterial({
+      // Basic materials are not dependent on scene lighting.
+      // This makes sure the low-poly characters remain visible.
+      const material = new THREE.MeshBasicMaterial({
         color,
-        roughness: 1,
-        metalness: 0,
         side: THREE.DoubleSide,
+        fog: true,
       });
 
       material.name = source.name;
 
       return material;
-    }
+    };
 
-    // Give each person their own clothing materials.
+    // Apply the new materials to every part of the model.
     child.material = Array.isArray(child.material)
       ? child.material.map(createMatteMaterial)
       : createMatteMaterial(child.material);
 
-    child.castShadow = true;
+    child.visible = true;
+
+    // Temporarily disable frustum culling while testing.
+    child.frustumCulled = false;
+
+    child.castShadow = false;
     child.receiveShadow = false;
   });
 
-  // Scale the original model down to approximately
-  // the height of our player.
-  const characterScale = 0.44;
+  // Character height should be approximately 1.7 units.
+  character.scale.setScalar(0.44);
 
-  character.scale.setScalar(characterScale);
-
-  // Calculate the actual bottom of the scaled model.
-  // This prevents characters from floating above the ground.
+  // Align the bottom of the character with the ground.
   character.updateMatrixWorld(true);
 
   const bounds = new THREE.Box3().setFromObject(character);
 
   character.position.y -= bounds.min.y;
+
+  let meshCount = 0;
+
+  character.traverse((child) => {
+    if (child.isMesh) {
+      meshCount++;
+    }
+  });
+
+  console.log(`Character created: ${person.name}`, {
+    meshes: meshCount,
+    height: new THREE.Box3()
+      .setFromObject(character)
+      .getSize(new THREE.Vector3()).y,
+  });
 
   return character;
 }
